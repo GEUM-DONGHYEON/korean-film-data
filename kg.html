@@ -223,7 +223,7 @@ h1,.detail h2,.detail summary,.box>summary{font-family:'SC'!important;font-weigh
 .sw.k-event{border-radius:0!important;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)!important}
 /* 검색, 필터, 개체 목록 칸 축소 */
 .stage .search{width:168px!important;min-height:0!important;height:28px!important;font-size:12px!important;padding:0 8px!important}
-.stage .back{left:192px!important;height:28px!important;font-size:12px;padding:0 10px}
+.stage .back{left:220px!important;height:28px!important;font-size:12px;padding:0 10px}
 .shell>.left{top:52px;width:168px;padding:0 10px}
 .left .box>summary{min-height:30px!important;font-size:13px!important}
 .left .box>summary::after{font-size:16px!important}
@@ -271,7 +271,7 @@ h1,.detail h2,.detail summary,.box>summary{font-family:'SC'!important;font-weigh
 .detail .fact b{cursor:pointer}
 .detail .fact b[data-i]{display:inline;min-height:0;font-weight:600}
 /* 필터 칸: 확인란 크기와 줄을 통일, 펼침 표시는 오른쪽 */
-.shell>.left{width:192px!important;padding:0 12px}
+.shell>.left{width:220px!important;padding:0 12px}
 .ctl .box[data-b=year] .in{display:block}
 .ctl .in button,.box .filter button[data-all],.box .filter button[data-g],.box .filter button[data-t],.box .filter button[data-c]{display:flex!important;align-items:center;gap:7px!important;width:100%;min-height:22px!important;padding:0!important;font-size:12px!important;font-family:'Apple SD Gothic Neo',sans-serif!important;white-space:nowrap;border-radius:0}
 .ctl .in button::before,.box .filter button[data-all]::before,.box .filter button[data-g]::before,.box .filter button[data-t]::before,.box .filter button[data-c]::before{width:12px!important;height:12px!important;border-width:1px!important;font-size:9px!important;box-sizing:border-box}
@@ -368,6 +368,9 @@ header h1{height:auto!important;min-height:48px;padding:6px 0 0!important;margin
 .ctl .in button,.box .filter button[data-all],.box .filter button[data-g],.box .filter button[data-t],.box .filter button[data-c]{min-height:24px!important}
 .box .filter .t{grid-template-columns:minmax(0,1fr) 24px!important}
 .box .filter .t button[data-o]{width:24px!important;min-height:24px!important}
+/* 관계 속성의 3단 들여쓰기 */
+.box .filter .t{padding-left:20px}
+.box .filter button.c[data-c]{padding-left:40px!important}
 @media(max-width:860px){.shell>.right .back{display:none!important}}
 </style>
 </head>
