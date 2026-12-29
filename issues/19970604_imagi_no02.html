@@ -212,7 +212,13 @@ body.boxmode .page.scan{cursor:crosshair}
 @media (max-width:1250px){.brand span{display:none}.bar{gap:8px;padding:8px 12px}.tb{padding:5px 8px}}
 @media (max-width:1050px){.hide-sm{display:none}.bar{flex-wrap:wrap}}
 @media (max-width:900px){.brand span,.hide-sm{display:none}.bar{gap:8px;padding:8px 10px;flex-wrap:wrap}}
-</style></head>
+</style><style id="pager">
+#prev,#next{position:fixed;top:50%;translate:0 -50%;z-index:12;width:48px;height:48px;padding:0;border-radius:50%;justify-content:center;background:#14161B;color:#ECEEF1;border:1px solid rgba(255,255,255,.14)}
+#prev{left:12px}#next{right:12px}#prev:hover,#next:hover{background:#0C0D10}
+#prev svg,#next svg{width:20px;height:20px}
+@media (max-width:760px){#prev,#next{width:38px;height:38px}#prev{left:6px}#next{right:6px}}
+</style>
+</head>
 <body data-theme="paper">
 <div class="bar">
   <div class="brand"><b id="t"></b><span id="sub"></span></div>
@@ -220,7 +226,7 @@ body.boxmode .page.scan{cursor:crosshair}
     <button data-mode="scan" aria-pressed="false">원본</button><button data-mode="compare" aria-pressed="true">원본-OCR</button><button data-mode="text" aria-pressed="false">OCR</button>
   </div>
   <div class="grow"></div>
-  <button class="tb" id="prev" aria-label="이전">◀</button><span class="pos" id="pos" aria-live="polite"></span><button class="tb" id="next" aria-label="다음">▶</button>
+  <button class="tb" id="prev" aria-label="이전 장" title="이전 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg></button><span class="pos" id="pos" aria-live="polite"></span><button class="tb" id="next" aria-label="다음 장" title="다음 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
   <div class="grow hide-sm"></div>
   <button class="tb" id="boxtool" aria-pressed="false" title="원본 이미지에 드래그해서 영역 표시 (B)">▭ 영역</button>
   <button class="tb" data-panel="find" title="찾기 (/)">찾기</button>
@@ -298,12 +304,12 @@ function makePage(s) {
       const t = w[5] ? [...w[4]].map((c, k) => w[5][k] === '1' ? `<mark class="unc" title="판독 불확실">${esc(c)}</mark>` : esc(c)).join('') : esc(w[4]);
       return `<span class="w${w[6] ? ' b' : ''}" style="left:${w[0] * 100}%;top:${w[1] * 100}%;--w:${w[2]};--h:${w[3]}">${t}<i class="sp"> </i></span>`;
     }).join('');
-    el.innerHTML = `${figs}<div class="body fax">${words}</div>${p.errs.length ? `<button class="errbtn" data-errs="${s.i}">원문 오자 ${p.errs.length}</button>` : ''}`;
+    el.innerHTML = `${figs}<div class="body fax">${words}</div>`;
     paintText(el.querySelector('.body'), s.i);
   } else {
     el.className = 'page text'; el.dataset.i = s.i;
     el.innerHTML = `<div class="rh"><span>${esc(p.head || D.title)}</span><span>${esc(D.short)}</span></div><div class="body">${p.html}</div>
-      <div class="foot"><span>${p.folio ? '지면 ' + esc(p.folio) + ' · ' : ''}PDF ${p.n}쪽</span>${p.errs.length ? `<button data-errs="${s.i}">원문 오자 ${p.errs.length}</button>` : ''}</div>`;
+      <div class="foot"><span>${p.folio ? '지면 ' + esc(p.folio) + ' · ' : ''}PDF ${p.n}쪽</span></div>`;
     paintText(el.querySelector('.body'), s.i);
   }
   return el;
