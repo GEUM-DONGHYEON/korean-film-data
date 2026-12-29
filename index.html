@@ -1,12 +1,499 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>korean-film-data</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대구 영화 잡지 아카이브</title>
+<link rel="preload" as="image" href="paradiso/curtain.png">
+<link rel="preload" as="image" href="paradiso/stills30/s17.jpg">
+<link rel="preload" as="image" href="paradiso/stills30/s30.jpg">
+<link rel="preload" as="image" href="paradiso/clean_06.jpg">
+<link rel="preload" as="image" href="paradiso/clean_03.jpg">
+<style>
+  @font-face {
+    font-family: 'SCDream8';
+    src: url('fonts/SCDream8.otf') format('opentype');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --base: #0C0D10;
+    --pt: #D0D5DD;
+    --left-bg: #ECEEF1;
+    --left-bg-hover: #E0E3E8;
+    --left-fg: #111318;
+    --right-bg: #14161B;
+    --right-bg-hover: #1E222A;
+    --right-fg: #ECEEF1;
+    --gline: rgba(255, 255, 255, .15);
+    --gate-h: clamp(86px, 13vh, 128px);
+    --pad-x: clamp(28px, 4.8vw, 76px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--base);
+    color: #FFFFFF;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .home {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100svh;
+    background: var(--base);
+    overflow: hidden;
+  }
+
+  /* 5-scene Cinema Paradiso cross-fade stage */
+  .slides {
+    position: absolute;
+    inset: 0;
+    bottom: var(--gate-h);
+    overflow: hidden;
+    background: var(--base);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: var(--pos-d, 55% 32%);
+    filter: var(--flt, saturate(.82) contrast(1.06));
+    opacity: 0;
+    transform: scale(1.055);
+    transition: opacity 2.1s cubic-bezier(.4, 0, .2, 1), transform 8.8s cubic-bezier(.16, .84, .44, 1);
+    will-change: opacity, transform;
+    z-index: 0;
+  }
+
+  .slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+  }
+
+  .slide.is-prev {
+    opacity: 0;
+    transform: scale(1);
+    z-index: 1;
+  }
+
+  .slide.no-anim {
+    transition: none !important;
+  }
+
+  /* Subtle 35mm archival grain unifying all 5 stills */
+  .grain {
+    position: absolute;
+    inset: 0;
+    bottom: var(--gate-h);
+    z-index: 2;
+    pointer-events: none;
+    opacity: .034;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Directional legibility shade (cool carbon, zero sepia haze) */
+  .shade {
+    position: absolute;
+    inset: 0;
+    bottom: var(--gate-h);
+    z-index: 3;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(10, 11, 14, .88) 0%, rgba(10, 11, 14, .62) 26%, rgba(10, 11, 14, .18) 48%, transparent 72%),
+      linear-gradient(180deg, rgba(10, 11, 14, .18) 0%, transparent 22%, rgba(10, 11, 14, .76) 88%, rgba(10, 11, 14, .92) 100%);
+  }
+
+  /* T03 Architectural Justified 3-Row Logo (S-Core Dream 8 Heavy) */
+  .brand {
+    position: absolute;
+    left: var(--pad-x);
+    bottom: calc(var(--gate-h) + clamp(28px, 4.6vh, 54px));
+    width: clamp(260px, 24vw, 420px);
+    z-index: 4;
+    pointer-events: none;
+    text-shadow: 0 6px 32px rgba(0, 0, 0, .58);
+    container-type: inline-size;
+  }
+
+  .brand-rule {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--pt) 0 30%, rgba(255, 255, 255, .24) 30% 100%);
+    margin-bottom: 5.2cqw;
+  }
+
+  .brand-title {
+    font-family: 'SCDream8', sans-serif;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .brand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 19.4cqw;
+    line-height: 1.06;
+  }
+
+  .brand-row + .brand-row {
+    margin-top: .85cqw;
+  }
+
+  .brand-byline {
+    margin-top: 5.2cqw;
+    padding-top: 3.3cqw;
+    border-top: 1px solid rgba(255, 255, 255, .24);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(11px, 4.2cqw, 15px);
+    font-weight: 600;
+    color: rgba(236, 238, 241, .86);
+    letter-spacing: .16em;
+  }
+
+  .brand-dot {
+    opacity: .65;
+    font-weight: 700;
+  }
+
+  /* P3 Harvard Cool Stone x Carbon 2-Gate Bar */
+  .gates {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--gate-h);
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--gline);
+  }
+
+  .gate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 var(--pad-x);
+    background: var(--left-bg);
+    color: var(--left-fg);
+    border-right: 1px solid rgba(17, 19, 24, .12);
+    transition: background-color .26s ease, color .26s ease;
+    cursor: pointer;
+    outline: none;
+    overflow: hidden;
+  }
+
+  /* Subtle architectural top hairline sweep on hover */
+  .gate::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--left-fg);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .34s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .gate:hover,
+  .gate:focus-visible {
+    background: var(--left-bg-hover);
+    color: #0A0B0E;
+  }
+
+  .gate:hover::before,
+  .gate:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .gate.is-right {
+    background: var(--right-bg);
+    color: var(--right-fg);
+    border-right: 0;
+  }
+
+  .gate.is-right::before {
+    background: var(--right-fg);
+  }
+
+  .gate.is-right:hover,
+  .gate.is-right:focus-visible {
+    background: var(--right-bg-hover);
+    color: #FFFFFF;
+  }
+
+  .gate:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .gate-label {
+    font-family: 'SCDream8', sans-serif;
+    font-weight: 800;
+    font-size: clamp(17px, 1.8vw, 27px);
+    letter-spacing: -.02em;
+    white-space: nowrap;
+  }
+
+  /* #032 Film-Frame Piercing Arrow (stroke-width 2.4) */
+  .arr032 {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: currentColor;
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .gate:hover .arr032,
+  .gate:focus-visible .arr032 {
+    transform: translateX(8px);
+  }
+
+  .arr032 svg {
+    width: clamp(44px, 4.3vw, 64px);
+    height: clamp(18px, 1.75vw, 26px);
+    display: block;
+    overflow: visible;
+  }
+
+  /* Tablet (641px - 1024px) */
+  @media (max-width: 1024px) {
+    :root {
+      --gate-h: clamp(80px, 11vh, 104px);
+      --pad-x: clamp(24px, 4.5vw, 48px);
+    }
+    .brand {
+      width: clamp(240px, 37vw, 340px);
+    }
+    .gate-label {
+      font-size: clamp(17px, 2.2vw, 22px);
+    }
+    .arr032 svg {
+      width: 46px;
+      height: 19px;
+    }
+  }
+
+  /* Mobile (<= 640px) */
+  @media (max-width: 640px) {
+    :root {
+      --gate-h: calc(136px + env(safe-area-inset-bottom, 0px));
+      --pad-x: 24px;
+    }
+    .slide {
+      background-position: var(--pos-m, 55% 28%);
+    }
+    .shade {
+      background:
+        linear-gradient(180deg, rgba(10, 11, 14, .22) 0%, transparent 26%, rgba(10, 11, 14, .72) 66%, rgba(10, 11, 14, .94) 100%);
+    }
+    .brand {
+      left: 24px;
+      right: 24px;
+      bottom: calc(var(--gate-h) + 26px);
+      width: min(72vw, 280px);
+    }
+    .gates {
+      grid-template-columns: 1fr;
+      grid-template-rows: 68px calc(68px + env(safe-area-inset-bottom, 0px));
+    }
+    .gate {
+      border-right: 0;
+      border-bottom: 1px solid rgba(17, 19, 24, .12);
+    }
+    .gate.is-right {
+      border-bottom: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .gate-label {
+      font-size: 18px;
+    }
+    .arr032 svg {
+      width: 42px;
+      height: 17px;
+    }
+  }
+
+  /* Short landscape viewport */
+  @media (max-height: 620px) and (min-width: 641px) {
+    :root {
+      --gate-h: 72px;
+    }
+    .brand {
+      width: clamp(205px, 20.5vw, 280px);
+      bottom: calc(var(--gate-h) + 20px);
+    }
+    .gate-label {
+      font-size: 18px;
+    }
+    .arr032 svg {
+      width: 42px;
+      height: 17px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide {
+      transition: opacity .6s ease;
+      transform: none !important;
+    }
+    .gate::before,
+    .arr032 {
+      transition: none;
+    }
+  }
+</style>
 </head>
 <body>
-<h1>korean-film-data</h1>
-<p>준비 중입니다.</p>
+
+<main class="home">
+  <div class="slides" id="slides" aria-hidden="true">
+    <div class="slide is-active" style="background-image:url('paradiso/curtain.png');--pos-d:64% 34%;--pos-m:65% 30%;--flt:saturate(.82) contrast(1.06) brightness(.96)"></div>
+    <div class="slide" style="background-image:url('paradiso/stills30/s17.jpg');--pos-d:42% 24%;--pos-m:46% 24%;--flt:saturate(.82) contrast(1.06) brightness(1.04)"></div>
+    <div class="slide" style="background-image:url('paradiso/stills30/s30.jpg');--pos-d:52% 30%;--pos-m:48% 26%;--flt:saturate(.80) contrast(1.05) brightness(1.05)"></div>
+    <div class="slide" style="background-image:url('paradiso/clean_06.jpg');--pos-d:54% 48%;--pos-m:52% 42%;--flt:saturate(.78) contrast(1.06) brightness(1.04)"></div>
+    <div class="slide" style="background-image:url('paradiso/clean_03.jpg');--pos-d:50% 42%;--pos-m:50% 38%;--flt:saturate(.75) contrast(1.08) brightness(1.02)"></div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+
+  <header class="brand">
+    <div class="brand-rule" aria-hidden="true"></div>
+    <h1 class="brand-title" aria-label="대구 영화 잡지 아카이브">
+      <span class="brand-row" aria-hidden="true"><span>대</span><span>구</span></span>
+      <span class="brand-row" aria-hidden="true"><span>영</span><span>화</span><span>잡</span><span>지</span></span>
+      <span class="brand-row" aria-hidden="true"><span>아</span><span>카</span><span>이</span><span>브</span></span>
+    </h1>
+    <div class="brand-byline">
+      <span>금동현</span>
+      <span class="brand-dot" aria-hidden="true">·</span>
+      <span>안진산</span>
+    </div>
+  </header>
+
+  <nav class="gates" aria-label="주요 진입">
+    <a class="gate" href="archive.html">
+      <span class="gate-label">아카이브 바로가기</span>
+      <span class="arr032" aria-hidden="true">
+        <svg viewBox="0 0 80 32" fill="none">
+          <path d="M44 9 V5 H10 V27 H44 V23" stroke="currentColor" stroke-width="2.4"/>
+          <line x1="20" y1="16" x2="66" y2="16" stroke="currentColor" stroke-width="2.4"/>
+          <polyline points="56,9 66,16 56,23" stroke="currentColor" stroke-width="2.4"/>
+        </svg>
+      </span>
+    </a>
+
+    <a class="gate is-right" href="kg.html">
+      <span class="gate-label">지식 그래프 바로가기</span>
+      <span class="arr032" aria-hidden="true">
+        <svg viewBox="0 0 80 32" fill="none">
+          <path d="M44 9 V5 H10 V27 H44 V23" stroke="currentColor" stroke-width="2.4"/>
+          <line x1="20" y1="16" x2="66" y2="16" stroke="currentColor" stroke-width="2.4"/>
+          <polyline points="56,9 66,16 56,23" stroke="currentColor" stroke-width="2.4"/>
+        </svg>
+      </span>
+    </a>
+  </nav>
+</main>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  if (slides.length < 2) return;
+
+  const INTERVAL = 6500;
+  const FADE_MS = 2200;
+  let idx = 0;
+  let timer = null;
+
+  function go(nextIdx) {
+    const prevIdx = idx;
+    idx = (nextIdx + slides.length) % slides.length;
+    if (idx === prevIdx) return;
+
+    const prev = slides[prevIdx];
+    const next = slides[idx];
+
+    // Ensure incoming slide starts cleanly from scale(1.055)
+    next.classList.add('no-anim');
+    next.classList.remove('is-active', 'is-prev');
+    void next.offsetWidth;
+    next.classList.remove('no-anim');
+
+    prev.classList.remove('is-active');
+    prev.classList.add('is-prev');
+    next.classList.add('is-active');
+
+    setTimeout(() => {
+      if (!prev.classList.contains('is-active')) {
+        prev.classList.add('no-anim');
+        prev.classList.remove('is-prev');
+        void prev.offsetWidth;
+        prev.classList.remove('no-anim');
+      }
+    }, FADE_MS);
+  }
+
+  function start() {
+    stop();
+    timer = setInterval(() => go(idx + 1), INTERVAL);
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  // Allow URL hash (#s=0..4) for direct slide inspection
+  const m = location.hash.match(/s=(\d)/);
+  if (m) {
+    const target = parseInt(m[1], 10);
+    if (target >= 0 && target < slides.length && target !== 0) {
+      slides[0].classList.add('no-anim');
+      slides[0].classList.remove('is-active');
+      slides[target].classList.add('no-anim', 'is-active');
+      idx = target;
+      requestAnimationFrame(() => {
+        slides[0].classList.remove('no-anim');
+        slides[target].classList.remove('no-anim');
+      });
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop(); else start();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { go(idx + 1); start(); }
+    else if (e.key === 'ArrowLeft') { go(idx - 1); start(); }
+  });
+
+  start();
+})();
+</script>
 </body>
 </html>
