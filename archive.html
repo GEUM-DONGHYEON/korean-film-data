@@ -715,11 +715,13 @@
   }));
   markYear();
 
+  let wheelLock = 0;
   track.addEventListener('wheel', e => {
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      e.preventDefault();
-      track.scrollLeft += e.deltaY;
-    }
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    if (Math.abs(e.deltaY) < 4 || Date.now() < wheelLock) return;
+    wheelLock = Date.now() + 250;
+    track.scrollBy({ left: Math.sign(e.deltaY) * step(), behavior: 'smooth' });
   }, { passive: false });
 
   let isDown = false, startX = 0, scrollStart = 0, dragged = false;
@@ -832,6 +834,24 @@
   if (hashId && sitems.some(x => x.dataset.id === hashId)) {
     openIssue(hashId);
   }
+})();
+</script>
+<script id="pan">
+(() => {
+  let moved = false;
+  const scroller = el => { for (; el && el.nodeType === 1; el = el.parentElement) { const s = getComputedStyle(el); if ((el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(s.overflowX)) || (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(s.overflowY))) return el; } return null; };
+  addEventListener('pointerdown', e => { if (e.button === 1) e.stopPropagation(); }, true);
+  addEventListener('mousedown', e => {
+    if (e.button !== 1) return;
+    moved = false; const el = scroller(e.target); if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    const x = e.clientX, y = e.clientY, l = el.scrollLeft, t = el.scrollTop, snap = el.style.scrollSnapType, beh = el.style.scrollBehavior;
+    el.style.scrollSnapType = 'none'; el.style.scrollBehavior = 'auto';
+    const move = v => { if (Math.abs(v.clientX - x) + Math.abs(v.clientY - y) > 5) moved = true; el.scrollLeft = l - (v.clientX - x); el.scrollTop = t - (v.clientY - y); };
+    const up = () => { removeEventListener('mousemove', move); removeEventListener('mouseup', up); el.style.scrollSnapType = snap; el.style.scrollBehavior = beh; };
+    addEventListener('mousemove', move); addEventListener('mouseup', up);
+  }, true);
+  addEventListener('auxclick', e => { if (e.button === 1 && moved) e.preventDefault(); }, true);
 })();
 </script>
 </body>
